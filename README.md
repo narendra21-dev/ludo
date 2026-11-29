@@ -320,3 +320,11 @@ Built with [Expo](https://expo.dev), [Expo Router](https://docs.expo.dev/router/
 ## 📄 License
 
 Licensed under the terms of the [LICENSE](LICENSE) file in this repository.
+
+### 📦 Assets (`v1.0.0`)
+
+| Asset                              | Size     | Download                                                                                  |
+| :--------------------------------- | :------- | :---------------------------------------------------------------------------------------- |
+| **`Ludo.apk`** (Android Installer) | 111.5 MB | [Download APK](https://github.com/narendra21-dev/ludo/releases/download/v1.0.0/Ludo.apk)  |
+| **Source code (zip)**              | —        | [Download ZIP](https://github.com/narendra21-dev/ludo/archive/refs/tags/v1.0.0.zip)       |
+| **Source code (tar.gz)**           | —        | [Download TAR.GZ](https://github.com/narendra21-dev/ludo/archive/refs/tags/v1.0.0.tar.gz) |
