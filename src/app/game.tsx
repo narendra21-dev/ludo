@@ -5,13 +5,13 @@ import {
   Alert,
   BackHandler,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   useWindowDimensions,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import AdBanner from "../components/AdBanner";
 import Board from "../components/Board";
 import { Confetti, WinnerBanner } from "../components/Celebration";
 import Dice from "../components/Dice";
@@ -19,14 +19,17 @@ import PlayerTag from "../components/PlayerTag";
 import { COLORS, COLOR_NAMES, EMOJIS, QUICK_CHAT } from "../lib/ludo";
 import { useNet } from "../lib/net";
 
+const TAG_H = 54; // height of one row of name tags
+
 export default function Game() {
   const router = useRouter();
-  const { width, height } = useWindowDimensions();
+  const { width, height: winH } = useWindowDimensions();
   const insets = useSafeAreaInsets(); // status bar / notch on top, gesture bar or 3-button bar at the bottom
   const { state, myId, role, hostIp, reactions, act, leave } = useNet();
   useKeepAwake(); // host phone must never sleep, or the server stops
   const [doneRoll, setDoneRoll] = useState(-1);
   const [showReact, setShowReact] = useState(false);
+  const [area, setArea] = useState<{ w: number; h: number } | null>(null); // space really left for the board block
   const isHost = role === "host";
 
   const confirmLeave = () =>
@@ -67,12 +70,6 @@ export default function Game() {
   const steps = mySeat === undefined ? 0 : (3 - mySeat + 4) % 4; // quarter-turns the board is rotated
   const cur = state.players[state.turn];
   const myTurn = cur?.id === myId;
-  // board size: limited by width AND by the height really left after the system bars (so it fits without scrolling)
-  const chrome = 380; // title + name tags + message + dice row + React button + Leave + gaps
-  const size = Math.max(
-    260,
-    Math.min(width - 16, 440, height - insets.top - insets.bottom - chrome),
-  );
   const locked = state.dice !== null && doneRoll !== state.rolls; // dice still rolling
   const winner =
     state.winner !== null && state.winner >= 0
@@ -82,6 +79,13 @@ export default function Game() {
     act({ type: "emoji", e });
     setShowReact(false);
   };
+
+  // The board block (tags + board + tags) gets whatever space is left; the board is as big as fits.
+  const size = area
+    ? Math.max(160, Math.min(area.w - 8, 440, area.h - TAG_H * 2))
+    : 0;
+  const panelW = Math.min(width - 16, 440);
+  const showAd = winH >= 680; // small screens keep every pixel for the board
 
   // screen position 0=top-left 1=top-right 2=bottom-right 3=bottom-left (mine is always 3)
   const tagAt = (pos: number) => {
@@ -104,75 +108,89 @@ export default function Game() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#0f172a" }}>
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={[
-          s.container,
-          { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 24 },
-        ]}
-      >
-        <Text style={s.code}>Room 1111 · {state.players.length}/4</Text>
+    <View
+      style={[
+        s.root,
+        { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 },
+      ]}
+    >
+      <Text style={s.code}>Room 1111 · {state.players.length}/4</Text>
 
-        {state.phase === "lobby" && (
-          <View style={{ gap: 10, alignItems: "center" }}>
-            {isHost && (
-              <Text style={s.hint}>
-                Tell others to join with IP:{" "}
-                {hostIp ??
-                  '192.168.43.1 (or check "Gateway" in their Wi-Fi details)'}
+      {state.phase === "lobby" ? (
+        <View style={s.lobby}>
+          {isHost && (
+            <Text style={s.hint}>
+              Tell others to join with IP:{" "}
+              {hostIp ??
+                '192.168.43.1 (or check "Gateway" in their Wi-Fi details)'}
+            </Text>
+          )}
+          {state.players.map((p) => (
+            <Text key={p.id} style={s.player}>
+              {p.id === state.hostId ? "👑 " : "• "}
+              {p.name}
+              {p.id === myId ? " (you)" : ""}
+            </Text>
+          ))}
+          {isHost ? (
+            <Pressable
+              style={[s.btn, state.players.length < 2 && { opacity: 0.4 }]}
+              disabled={state.players.length < 2}
+              onPress={() => act({ type: "start" })}
+            >
+              <Text style={s.btnText}>
+                {state.players.length < 2
+                  ? "Waiting for players…"
+                  : "Start Game"}
               </Text>
-            )}
-            {state.players.map((p) => (
-              <Text key={p.id} style={s.player}>
-                {p.id === state.hostId ? "👑 " : "• "}
-                {p.name}
-                {p.id === myId ? " (you)" : ""}
-              </Text>
-            ))}
-            {isHost ? (
-              <Pressable
-                style={[s.btn, state.players.length < 2 && { opacity: 0.4 }]}
-                disabled={state.players.length < 2}
-                onPress={() => act({ type: "start" })}
-              >
-                <Text style={s.btnText}>
-                  {state.players.length < 2
-                    ? "Waiting for players…"
-                    : "Start Game"}
-                </Text>
-              </Pressable>
-            ) : (
-              <Text style={s.hint}>Waiting for host to start…</Text>
+            </Pressable>
+          ) : (
+            <Text style={s.hint}>Waiting for host to start…</Text>
+          )}
+        </View>
+      ) : (
+        <>
+          {/* flexible area: measured, so the board always fits this exact screen */}
+          <View
+            style={s.area}
+            onLayout={(e) => {
+              const { width: w, height: h } = e.nativeEvent.layout;
+              setArea((prev) =>
+                prev && Math.abs(prev.w - w) < 1 && Math.abs(prev.h - h) < 1
+                  ? prev
+                  : { w, h },
+              );
+            }}
+          >
+            {size > 0 && (
+              <View style={{ width: size }}>
+                <View style={s.tagRow}>
+                  {tagAt(0)}
+                  {tagAt(1)}
+                </View>
+                <Board
+                  state={state}
+                  myId={myId}
+                  size={size}
+                  locked={locked}
+                  viewSeat={mySeat}
+                  onMove={(k) => act({ type: "move", token: k })}
+                />
+                <View style={s.tagRow}>
+                  {tagAt(3)}
+                  {tagAt(2)}
+                </View>
+              </View>
             )}
           </View>
-        )}
 
-        {state.phase !== "lobby" && (
-          <>
-            <View style={[s.tagRow, { width: size }]}>
-              {tagAt(0)}
-              {tagAt(1)}
-            </View>
-
-            <Board
-              state={state}
-              myId={myId}
-              size={size}
-              locked={locked}
-              viewSeat={mySeat}
-              onMove={(k) => act({ type: "move", token: k })}
-            />
-
-            <View style={[s.tagRow, { width: size }]}>
-              {tagAt(3)}
-              {tagAt(2)}
-            </View>
-
-            <Text style={s.msg}>{state.msg}</Text>
-
+          {/* fixed-height controls */}
+          <Text style={s.msg} numberOfLines={1}>
+            {state.msg}
+          </Text>
+          <View style={s.mainRow}>
             {state.phase === "playing" && (
-              <View style={s.diceRow}>
+              <>
                 <Dice
                   value={state.dice}
                   rollKey={state.rolls}
@@ -182,13 +200,13 @@ export default function Game() {
                 <Pressable
                   style={[
                     s.btn,
-                    { flex: 1 },
+                    { flex: 1, minWidth: 0 },
                     !(myTurn && state.dice === null) && { opacity: 0.4 },
                   ]}
                   disabled={!(myTurn && state.dice === null)}
                   onPress={() => act({ type: "roll" })}
                 >
-                  <Text style={s.btnText}>
+                  <Text style={s.btnText} numberOfLines={1}>
                     {myTurn
                       ? state.dice === null
                         ? "Roll Dice"
@@ -198,80 +216,119 @@ export default function Game() {
                       : `${cur?.name}'s turn`}
                   </Text>
                 </Pressable>
-              </View>
-            )}
-
-            {state.phase === "finished" && (
-              <>
-                {winner && (
-                  <WinnerBanner name={winner.name} isMe={winner.id === myId} />
-                )}
-                {isHost && (
-                  <Pressable
-                    style={s.btn}
-                    onPress={() => act({ type: "reset" })}
-                  >
-                    <Text style={s.btnText}>Back to Lobby</Text>
-                  </Pressable>
-                )}
               </>
             )}
+            {state.phase === "finished" &&
+              (isHost ? (
+                <Pressable
+                  style={[s.btn, { flex: 1 }]}
+                  onPress={() => act({ type: "reset" })}
+                >
+                  <Text style={s.btnText}>Back to Lobby</Text>
+                </Pressable>
+              ) : (
+                <Text style={[s.hint, { flex: 1 }]}>Waiting for host…</Text>
+              ))}
+          </View>
+        </>
+      )}
 
-            <Pressable
-              style={s.reactBtn}
-              onPress={() => setShowReact((v) => !v)}
-            >
-              <Text style={s.reactBtnText}>
-                {showReact ? "✕ Close" : "😊 React"}
-              </Text>
-            </Pressable>
-            {showReact && (
-              <View style={[s.panel, { width: size }]}>
-                <View style={s.emojiGrid}>
-                  {EMOJIS.map((e) => (
-                    <Pressable
-                      key={e}
-                      style={s.emojiBtn}
-                      onPress={() => sendReaction(e)}
-                    >
-                      <Text style={s.emoji}>{e}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-                <View style={s.chatWrap}>
-                  {QUICK_CHAT.map((t) => (
-                    <Pressable
-                      key={t}
-                      style={s.chip}
-                      onPress={() => sendReaction(t)}
-                    >
-                      <Text style={s.chipText}>{t}</Text>
-                    </Pressable>
-                  ))}
-                </View>
-              </View>
-            )}
-          </>
+      <View style={s.footRow}>
+        {state.phase !== "lobby" && (
+          <Pressable style={s.reactBtn} onPress={() => setShowReact((v) => !v)}>
+            <Text style={s.reactBtnText}>
+              {showReact ? "✕ Close" : "😊 React"}
+            </Text>
+          </Pressable>
         )}
-
-        <Pressable onPress={confirmLeave}>
+        <Pressable onPress={confirmLeave} style={s.leaveBtn}>
           <Text style={s.leave}>Leave</Text>
         </Pressable>
-      </ScrollView>
-      {state.phase === "finished" && winner && <Confetti />}
+      </View>
+
+      {showAd && <AdBanner />}
+
+      {/* reactions panel floats over the screen, so opening it never resizes the board */}
+      {showReact && (
+        <>
+          <Pressable
+            style={[StyleSheet.absoluteFill, { zIndex: 80 }]}
+            onPress={() => setShowReact(false)}
+          />
+          <View
+            style={[
+              s.panel,
+              {
+                width: panelW,
+                left: (width - panelW) / 2,
+                bottom: insets.bottom + 64 + (showAd ? 70 : 0),
+              },
+            ]}
+          >
+            <View style={s.emojiGrid}>
+              {EMOJIS.map((e) => (
+                <Pressable
+                  key={e}
+                  style={s.emojiBtn}
+                  onPress={() => sendReaction(e)}
+                >
+                  <Text style={s.emoji}>{e}</Text>
+                </Pressable>
+              ))}
+            </View>
+            <View style={s.chatWrap}>
+              {QUICK_CHAT.map((t) => (
+                <Pressable
+                  key={t}
+                  style={s.chip}
+                  onPress={() => sendReaction(t)}
+                >
+                  <Text style={s.chipText}>{t}</Text>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        </>
+      )}
+
+      {/* winner celebration also floats, so the layout never jumps */}
+      {state.phase === "finished" && winner && (
+        <>
+          <View pointerEvents="none" style={s.winOverlay}>
+            <View style={s.winCard}>
+              <WinnerBanner name={winner.name} isMe={winner.id === myId} />
+            </View>
+          </View>
+          <Confetti />
+        </>
+      )}
     </View>
   );
 }
 
 const s = StyleSheet.create({
-  container: {
-    padding: 8,
-    paddingTop: 46,
-    paddingBottom: 24,
-    gap: 6,
+  root: {
+    flex: 1,
+    backgroundColor: "#0f172a",
     alignItems: "center",
+    paddingHorizontal: 8,
   },
-  code: { color: "#fff", fontSize: 18, fontWeight: "700" },
+  code: { color: "#fff", fontSize: 18, fontWeight: "700", height: 26 },
+  area: {
+    flex: 1,
+    minHeight: 0,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  lobby: {
+    flex: 1,
+    width: "100%",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 10,
+  },
+  tagRow: { flexDirection: "row", height: TAG_H, zIndex: 20 },
   hint: { color: "#94a3b8", textAlign: "center" },
   player: { color: "#fff", fontSize: 18 },
   btn: {
@@ -282,24 +339,35 @@ const s = StyleSheet.create({
     minWidth: 200,
   },
   btnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-  tagRow: { flexDirection: "row", height: 54, zIndex: 20 },
-  msg: { color: "#e2e8f0", fontSize: 15, minHeight: 20 },
-  diceRow: {
+  msg: { color: "#e2e8f0", fontSize: 15, height: 24, textAlign: "center" },
+  mainRow: {
     flexDirection: "row",
     gap: 12,
     alignItems: "center",
     width: "92%",
+    maxWidth: 440,
+    height: 68,
+    justifyContent: "center",
   },
-  win: { color: "#fbbf24", fontSize: 26, fontWeight: "800" },
+  footRow: { flexDirection: "row", gap: 18, alignItems: "center", height: 46 },
   reactBtn: {
     backgroundColor: "#1e293b",
     borderRadius: 20,
     paddingHorizontal: 18,
-    paddingVertical: 8,
-    marginTop: 4,
+    paddingVertical: 9,
   },
   reactBtnText: { color: "#fff", fontWeight: "700", fontSize: 15 },
-  panel: { backgroundColor: "#1e293b", borderRadius: 16, padding: 10, gap: 10 },
+  leaveBtn: { paddingHorizontal: 12, paddingVertical: 9 },
+  leave: { color: "#f87171", fontSize: 15 },
+  panel: {
+    position: "absolute",
+    zIndex: 90,
+    backgroundColor: "#1e293b",
+    borderRadius: 16,
+    padding: 10,
+    gap: 10,
+    elevation: 12,
+  },
   emojiGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
@@ -328,5 +396,18 @@ const s = StyleSheet.create({
     paddingVertical: 7,
   },
   chipText: { color: "#fff", fontWeight: "600", fontSize: 13 },
-  leave: { color: "#f87171", marginTop: 6 },
+  winOverlay: {
+    ...StyleSheet.absoluteFill,
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 90,
+  },
+  winCard: {
+    backgroundColor: "rgba(15,23,42,0.9)",
+    borderRadius: 22,
+    paddingHorizontal: 28,
+    paddingVertical: 18,
+    borderWidth: 2,
+    borderColor: "#fbbf24",
+  },
 });

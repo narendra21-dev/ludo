@@ -303,19 +303,26 @@ export function move(s: GameState, pid: string, k: number) {
   const newP = t[k] === -1 ? 0 : t[k] + d;
   t[k] = newP;
 
+  // Capture rule: only a LONE opponent pawn can be sent home, and only one pawn per move.
+  // If 2 or more opponent pawns share the square they form a block - nobody is captured,
+  // my pawn simply stands there too and the game goes on.
   let captured = false;
   if (newP <= 50) {
     const g = (cur.seat * 13 + newP) % 52;
     if (!SAFE.includes(g)) {
+      const victims: [number, number][] = [];
       s.players.forEach((op, j) => {
         if (j === s.turn) return;
         s.tokens[j].forEach((pj, kk) => {
-          if (pj >= 0 && pj <= 50 && (op.seat * 13 + pj) % 52 === g) {
-            s.tokens[j][kk] = -1;
-            captured = true;
-          }
+          if (pj >= 0 && pj <= 50 && (op.seat * 13 + pj) % 52 === g)
+            victims.push([j, kk]);
         });
       });
+      if (victims.length === 1) {
+        const [j, kk] = victims[0];
+        s.tokens[j][kk] = -1;
+        captured = true;
+      }
     }
   }
 

@@ -1,20 +1,23 @@
 {
   "expo": {
-    "name": "ludo",
-    "slug": "ludo",
-    "version": "1.0.0",
+    "name": "Ludo Hotspot",
+    "slug": "offline-ludo",
+    "scheme": "ludohotspot",
     "orientation": "portrait",
+    "version": "1.0.0",
     "icon": "./assets/images/icon.png",
-    "scheme": "ludo",
-    // "userInterfaceStyle": "automatic",
     "userInterfaceStyle": "dark",
     "backgroundColor": "#0f172a",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/icon.png",
+      "bundleIdentifier": "com.naren21.ludo",
+      "infoPlist": {
+        "NSLocalNetworkUsageDescription": "Used to play Ludo with nearby players."
+      }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#0f172a",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -26,24 +29,36 @@
       "output": "server",
       "favicon": "./assets/images/favicon.png"
     },
+    "permissions": ["INTERNET", "ACCESS_WIFI_STATE", "ACCESS_NETWORK_STATE"],
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 200,
+          "resizeMode": "contain",
+          "backgroundColor": "#0f172a"
         }
       ],
       [
         "expo-build-properties",
         {
           "android": {
+            "enableMinifyInReleaseBuilds": false,
             "cmakeVersion": "3.31.6"
           }
         }
-      ]
+      ],
+
+      [
+        "react-native-google-mobile-ads/app.plugin.js",
+        {
+          "androidAppId": "ca-app-pub-1465597369987922~8152563896",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511"
+        }
+      ],
+      "./plugins/withGradleVersion"
     ],
     "experiments": {
       "typedRoutes": true,
