@@ -14,12 +14,35 @@
 <img src="docs/screenshots/board.png" width="260" /> <img src="docs/screenshots/lobby.png" width="260" />
 -->
 
+<br />
+
+<a href="https://github.com/narendra21-dev/ludo/releases/download/v1.0.0/Ludo.apk">
+  <img src="https://img.shields.io/badge/⬇_Download_Ludo_APK-v1.0.0_(111.5_MB)-2ea44f?style=for-the-badge&logo=android&logoColor=white" alt="Download Ludo APK" />
+</a>
+
 </div>
+
+---
+
+## 📸 App Screenshots
+
+<p align="center">
+  <img src="docs/screenshots/Screenshot_1795960254.png" alt="Splash screen" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960274.png" alt="Ludo Hotspot splash" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960281.png" alt="Host a game" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960287.png" alt="Join a game" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960308.jpg" alt="Join room screen" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960318.png" alt="Room waiting lobby" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960321.png" alt="Board start" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960325.png" alt="Pawn movement" width="200" />
+  <img src="docs/screenshots/Screenshot_1795960354.jpg" alt="Active gameplay" width="200" />
+</p>
 
 ---
 
 ## 📖 Contents
 
+- [Download APK](#-download-apk)
 - [Features](#-features)
 - [How it works](#-how-it-works)
 - [Quick start](#-quick-start)
@@ -34,27 +57,37 @@
 
 ---
 
+## 📥 Download APK
+
+Download **`Ludo.apk`** from the [v1.0.0 GitHub Release](https://github.com/narendra21-dev/ludo/releases/tag/v1.0.0) or click the **Download Ludo APK** button at the top.
+
+1. Download `Ludo.apk` on your Android phone.
+2. Open it from **Downloads** or your notification bar.
+3. If prompted, enable **Allow from this source** and tap **Install**.
+
+---
+
 ## ✨ Features
 
-| | |
-|---|---|
-| 📡 **Fully offline** | Runs over a phone hotspot or any local Wi-Fi. No internet needed once the app is installed. |
-| 🏠 **Host-in-app server** | One phone hosts the game inside the app (raw TCP). Nothing else to run. |
-| 👥 **2–4 players** | Room code `1111`. Two players sit opposite each other. |
-| 🔄 **Your yard is always bottom-left** | Every phone rotates the board so *your* colour is at the bottom — game logic is untouched. |
-| 🎬 **Smooth animations** | Square-by-square pawn hops, rolling dice, pulsing movable pawns, landing hints, turn glow. |
-| 🧩 **Pawns never hide each other** | 2, 3 or 4 pawns on one square (and in the home triangle) are laid out side by side. |
-| 🏆 **Win celebration** | Golden ring when a pawn reaches home, trophy + confetti for the winner. |
-| 😊 **Emoji & quick chat** | 10 emojis and 6 one-tap phrases that pop up above the sender's name tag. |
-| 🤖 **Auto-move** | If only one move is possible, it plays itself. |
-| 📱 **Safe-area aware** | Works with gesture bars, 3-button bars, notches and short screens. |
-| 🔒 **Screen stays awake** | So the host phone never goes to sleep and drops the game. |
+|                                        |                                                                                             |
+| -------------------------------------- | ------------------------------------------------------------------------------------------- |
+| 📡 **Fully offline**                   | Runs over a phone hotspot or any local Wi-Fi. No internet needed once the app is installed. |
+| 🏠 **Host-in-app server**              | One phone hosts the game inside the app (raw TCP). Nothing else to run.                     |
+| 👥 **2–4 players**                     | Room code `1111`. Two players sit opposite each other.                                      |
+| 🔄 **Your yard is always bottom-left** | Every phone rotates the board so _your_ colour is at the bottom — game logic is untouched.  |
+| 🎬 **Smooth animations**               | Square-by-square pawn hops, rolling dice, pulsing movable pawns, landing hints, turn glow.  |
+| 🧩 **Pawns never hide each other**     | 2, 3 or 4 pawns on one square (and in the home triangle) are laid out side by side.         |
+| 🏆 **Win celebration**                 | Golden ring when a pawn reaches home, trophy + confetti for the winner.                     |
+| 😊 **Emoji & quick chat**              | 10 emojis and 6 one-tap phrases that pop up above the sender's name tag.                    |
+| 🤖 **Auto-move**                       | If only one move is possible, it plays itself.                                              |
+| 📱 **Safe-area aware**                 | Works with gesture bars, 3-button bars, notches and short screens.                          |
+| 🔒 **Screen stays awake**              | So the host phone never goes to sleep and drops the game.                                   |
 
 ---
 
 ## 🧠 How it works
 
-One phone is the **host**. It runs the TCP server *and* the game engine inside the app. Everyone else is a thin client that sends actions and draws the state it receives.
+One phone is the **host**. It runs the TCP server _and_ the game engine inside the app. Everyone else is a thin client that sends actions and draws the state it receives.
 
 ```mermaid
 flowchart LR
@@ -155,33 +188,33 @@ Gradle keeps every version in `~/.gradle/wrapper/dists`. A download only happens
 1. **Phone A:** turn on **Mobile Hotspot**.
 2. **Other phones:** connect to that hotspot and **turn off mobile data** (otherwise Android may route around a Wi-Fi network that has no internet).
 3. **Host:** open the app → enter a name → **Create Room**. The lobby shows the IP to share.
-   If it isn't shown, it is usually `192.168.43.1` (on other phones: Wi-Fi details → *Gateway*).
+   If it isn't shown, it is usually `192.168.43.1` (on other phones: Wi-Fi details → _Gateway_).
 4. **Players:** enter the host IP and room code `1111` → **Join Room**.
 5. **Host:** tap **Start Game** (2–4 players).
 
 During the game:
 
-| Action | How |
-|---|---|
-| Roll the dice | Tap **Roll Dice** on your turn |
-| Move a pawn | Tap a **glowing pawn** (a faint ring shows where it lands) |
-| React | Tap **😊 React** → pick an emoji or a quick message |
-| Leave | **Leave** or the Android back button (asks to confirm) |
+| Action        | How                                                        |
+| ------------- | ---------------------------------------------------------- |
+| Roll the dice | Tap **Roll Dice** on your turn                             |
+| Move a pawn   | Tap a **glowing pawn** (a faint ring shows where it lands) |
+| React         | Tap **😊 React** → pick an emoji or a quick message        |
+| Leave         | **Leave** or the Android back button (asks to confirm)     |
 
 ---
 
 ## 📜 Game rules
 
-| Rule | Detail |
-|---|---|
-| Leaving the yard | Roll a **6** |
-| Extra turn | A **6**, a capture, or a pawn reaching home |
-| Three 6s in a row | The turn is lost |
-| Capture | Landing on a lone opponent sends it back to its yard (not on safe squares) |
-| Safe squares | Start squares and ★ squares |
-| Reaching home | An **exact roll** is needed |
-| Winning | First player with all **4 pawns home** |
-| Seats | 2 players sit opposite each other; 3–4 take turns clockwise |
+| Rule              | Detail                                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| Leaving the yard  | Roll a **6**                                                               |
+| Extra turn        | A **6**, a capture, or a pawn reaching home                                |
+| Three 6s in a row | The turn is lost                                                           |
+| Capture           | Landing on a lone opponent sends it back to its yard (not on safe squares) |
+| Safe squares      | Start squares and ★ squares                                                |
+| Reaching home     | An **exact roll** is needed                                                |
+| Winning           | First player with all **4 pawns home**                                     |
+| Seats             | 2 players sit opposite each other; 3–4 take turns clockwise                |
 
 ---
 
@@ -216,18 +249,18 @@ tools/
 
 Newline-delimited JSON, one message per line.
 
-| Direction | Message | Purpose |
-|---|---|---|
-| client → host | `{"type":"join","name","code"}` | Join the room |
-| host → client | `{"type":"joined","id"}` | Join accepted |
-| host → client | `{"type":"state","state":{…}}` | Full game state after every change |
-| host → client | `{"type":"emoji","item":{…}}` | A reaction to show |
-| host → client | `{"type":"error","message"}` | Wrong code, room full, game started |
-| client → host | `{"type":"start"}` | Host starts the game |
-| client → host | `{"type":"roll"}` | Roll the dice |
-| client → host | `{"type":"move","token":0-3}` | Move a pawn |
-| client → host | `{"type":"emoji","e":"😂"}` | Send a reaction (rate limited) |
-| client → host | `{"type":"reset"}` | Host returns to the lobby after a win |
+| Direction     | Message                         | Purpose                               |
+| ------------- | ------------------------------- | ------------------------------------- |
+| client → host | `{"type":"join","name","code"}` | Join the room                         |
+| host → client | `{"type":"joined","id"}`        | Join accepted                         |
+| host → client | `{"type":"state","state":{…}}`  | Full game state after every change    |
+| host → client | `{"type":"emoji","item":{…}}`   | A reaction to show                    |
+| host → client | `{"type":"error","message"}`    | Wrong code, room full, game started   |
+| client → host | `{"type":"start"}`              | Host starts the game                  |
+| client → host | `{"type":"roll"}`               | Roll the dice                         |
+| client → host | `{"type":"move","token":0-3}`   | Move a pawn                           |
+| client → host | `{"type":"emoji","e":"😂"}`     | Send a reaction (rate limited)        |
+| client → host | `{"type":"reset"}`              | Host returns to the lobby after a win |
 
 ---
 
@@ -235,13 +268,13 @@ Newline-delimited JSON, one message per line.
 
 All the knobs are in `lib/ludo.ts`:
 
-| Constant | Default | What it does |
-|---|---|---|
-| `ROOM_CODE` | `'1111'` | The room code players type |
-| `PORT` | `8080` | TCP port of the host |
-| `AUTO_MOVE` | `true` | Play automatically when only one move exists |
-| `EMOJIS` | 10 emojis | Reaction buttons |
-| `QUICK_CHAT` | 6 phrases | One-tap messages |
+| Constant     | Default   | What it does                                 |
+| ------------ | --------- | -------------------------------------------- |
+| `ROOM_CODE`  | `'1111'`  | The room code players type                   |
+| `PORT`       | `8080`    | TCP port of the host                         |
+| `AUTO_MOVE`  | `true`    | Play automatically when only one move exists |
+| `EMOJIS`     | 10 emojis | Reaction buttons                             |
+| `QUICK_CHAT` | 6 phrases | One-tap messages                             |
 
 Before publishing, also change the package name `com.yourname.offlineludo` in `app.json`.
 
@@ -249,15 +282,15 @@ Before publishing, also change the package name `com.yourname.offlineludo` in `a
 
 ## 🩺 Troubleshooting
 
-| Problem | Fix |
-|---|---|
-| **Cannot reach host** | Same hotspot/Wi-Fi? Correct IP? Turn **off mobile data** on all phones. |
-| **Wrong room code** | The default is `1111`. |
+| Problem                                      | Fix                                                                            |
+| -------------------------------------------- | ------------------------------------------------------------------------------ |
+| **Cannot reach host**                        | Same hotspot/Wi-Fi? Correct IP? Turn **off mobile data** on all phones.        |
+| **Wrong room code**                          | The default is `1111`.                                                         |
 | **Build fails with `ninja: error: mkdir …`** | The project path is too long. Move it to something like `D:\ludo` and rebuild. |
-| **Gradle keeps downloading** | See *Avoid downloading Gradle again and again* above. |
-| **Game ends for everyone** | The host phone left or went offline — the host is the server. |
-| **Can't join after the game started** | Joining is only possible in the lobby. |
-| **"Open debugger to view warnings"** | A debug-build banner; it doesn't appear in release builds. |
+| **Gradle keeps downloading**                 | See _Avoid downloading Gradle again and again_ above.                          |
+| **Game ends for everyone**                   | The host phone left or went offline — the host is the server.                  |
+| **Can't join after the game started**        | Joining is only possible in the lobby.                                         |
+| **"Open debugger to view warnings"**         | A debug-build banner; it doesn't appear in release builds.                     |
 
 Tip: run `tools/check-dev-setup.ps1` to check your Java, Android SDK, NDK, Node, Gradle cache and emulators in one go.
 
@@ -286,4 +319,4 @@ Built with [Expo](https://expo.dev), [Expo Router](https://docs.expo.dev/router/
 
 ## 📄 License
 
-Add a `LICENSE` file of your choice (MIT is a common pick) and mention it here.
+Licensed under the terms of the [LICENSE](LICENSE) file in this repository.
